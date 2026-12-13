@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>sklassics Live Tracking</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style>
+      :root {
+        --primary: #1a73e8;
+        --primary-dark: #155ec0;
+        --danger: #e53935;
+        --danger-dark: #c62828;
+        --success: #2e7d32;
+        --bg: #f3f5fb;
+        --card-bg: #ffffff;
+        --text-main: #1f2933;
+        --text-muted: #6b7280;
+        --border-subtle: #e5e7eb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: var(--bg);
+        color: var(--text-main);
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .app-shell {
+        display: flex;
+        flex: 1;
+        max-width: 1440px;
+        margin: 0 auto;
+        background: var(--bg);
+      }
+
+      /* Map area */
+      #map {
+        flex: 1.6;
+        min-width: 0;
+      }
+
+      /* Right panel */
+      #panel {
+        flex: 1;
+        max-width: 430px;
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid var(--border-subtle);
+        background: var(--card-bg);
+      }
+
+      .panel-inner {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 12px 16px 10px;
+        overflow-y: auto;
+      }
+
+      .panel-bottom {
+        border-top: 1px solid var(--border-subtle);
+        padding: 10px 16px 14px;
+        background: #fafafa;
+      }
+
+      .top-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .brand-logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--primary), #46b1ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+
+      .brand-text {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      .user-pill {
+        font-size: 0.8rem;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #4f46e5;
+        max-width: 60%;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+
+      h4 {
+        margin: 8px 0 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .section-card {
+        border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+        padding: 10px 10px 8px;
+        margin-bottom: 10px;
+        background: #ffffff;
+      }
+
+      .section-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+
+      .section-title-row span {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .field {
+        margin-bottom: 8px;
+      }
+
+      label {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        margin-bottom: 3px;
+      }
+
+      input {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        font-size: 0.88rem;
+        outline: none;
+      }
+
+      input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 1px rgba(26, 115, 232, 0.16);
+      }
+
+      .small-button {
+        margin-top: 4px;
+        width: 100%;
+        padding: 7px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(26, 115, 232, 0.3);
+        background: #e8f0fe;
+        color: var(--primary-dark);
+        font-size: 0.78rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .small-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .hint {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      .value-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        margin-bottom: 3px;
+      }
+
+      .value-label {
+        color: var(--text-muted);
+      }
+
+      .value {
+        font-weight: 600;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        background: #f3f4ff;
+        color: #4338ca;
+        margin-right: 4px;
+        margin-bottom: 4px;
+      }
+
+      .status {
+        margin-top: 5px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .status strong {
+        color: var(--primary-dark);
+      }
+
+      .btn {
+        width: 100%;
+        padding: 10px;
+        border-radius: 999px;
+        border: none;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 6px;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-dark);
+      }
+
+      .btn-danger {
+        background: var(--danger);
+        color: #fff;
+      }
+
+      .btn-danger:hover {
+        background: var(--danger-dark);
+      }
+
+      .btn-safe {
+        background: #fff7f7;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+      }
+
+      .btn-safe:hover {
+        background: #ffe4e4;
+      }
+
+      .live-track-btn {
+        width: 100%;
+        padding: 12px;
+        font-size: 1rem;
+        font-weight: bold;
+        background-color: #ffe88d;
+        border: 2px solid #ffdb70;
+        color: #725d00;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.25s ease;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        margin-top: 8px;
+      }
+
+      .live-track-btn:hover {
+        background-color: #ffde6b;
+        border-color: #ffd633;
+      }
+
+      .live-track-btn.active {
+        background-color: #c8ffbf;
+        border-color: #32cd32;
+        color: #0f4d0f;
+      }
+
+      .logout-link {
+        display: block;
+        text-align: center;
+        font-size: 0.8rem;
+        margin-top: 8px;
+        color: var(--text-muted);
+        text-decoration: none;
+      }
+
+      .logout-link:hover {
+        text-decoration: underline;
+      }
+
+      .legend {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 6px;
+      }
+
+      /* Mobile layout */
+      @media (max-width: 768px) {
+        body {
+          flex-direction: column;
+          height: auto;
+        }
+        .app-shell {
+          flex-direction: column;
+          width: 100%;
+        }
+        #map {
+          flex: none;
+          height: 48vh;
+          min-height: 260px;
+        }
+        #panel {
+          flex: none;
+          height: auto;
+          max-width: 100%;
+          border-left: none;
+          border-top: 1px solid var(--border-subtle);
+        }
+        .panel-inner {
+          padding-bottom: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="map"></div>
+
+      <div id="panel">
+        <div class="panel-inner">
+          <div class="top-header">
+            <div class="brand">
+              <div class="brand-logo">S</div>
+              <div class="brand-text">sklassics Live Tracking</div>
+            </div>
+            {% if user %}
+            <div class="user-pill">{{ user.name }}</div>
+            {% endif %}
+          </div>
+
+          <!-- PICKUP & DROP SECTION -->
+          <div class="section-card">
+            <div class="section-title-row">
+              <h4 style="margin: 0;">Route</h4>
+              <span>Pickup &amp; Drop</span>
+            </div>
+
+            <div class="field">
+              <label for="pickupInput">Pickup</label>
+              <input
+                id="pickupInput"
+                type="text"
+                placeholder="Search pickup location"
+              />
+              <button id="useCurrentPickupBtn" class="small-button">
+                Use my current location
+              </button>
+              <button id="setPickupBtn" class="small-button">
+                Set pickup from search
+              </button>
+            </div>
+
+            <div class="field">
+              <label for="dropInput">Drop</label>
+              <input
+                id="dropInput"
+                type="text"
+                placeholder="Search drop location"
+              />
+              <button id="setDropBtn" class="small-button">
+                Set drop from search
+              </button>
+            </div>
+
+            <div class="hint">
+              Tip: Tap inside <strong>Pickup</strong> or
+              <strong>Drop</strong> box, then tap on the map to set that
+              point.
+            </div>
+          </div>
+
+          <!-- SUMMARY SECTION -->
+          <div class="section-card">
+            <div class="section-title-row">
+              <h4 style="margin: 0;">Summary</h4>
+              <span id="rideStatusPill" class="pill">Draft ride</span>
+            </div>
+
+            <div class="value-row">
+              <div class="value-label">Pickup:</div>
+              <div class="value" id="pickupCoords">Not selected</div>
+            </div>
+            <div class="value-row">
+              <div class="value-label">Drop:</div>
+              <div class="value" id="dropCoords">Not selected</div>
+            </div>
+
+            <hr
+              style="
+                border: none;
+                border-top: 1px dashed #e5e7eb;
+                margin: 6px 0;
+              "
+            />
+
+            <div class="value-row">
+              <div class="value-label">Road distance</div>
+              <div class="value" id="distance">-</div>
+            </div>
+            <div class="value-row">
+              <div class="value-label">Travel time</div>
+              <div class="value" id="duration">-</div>
+            </div>
+            <div class="value-row">
+              <div class="value-label">ETA (static)</div>
+              <div class="value" id="etaTime">-</div>
+            </div>
+            <div class="value-row">
+              <div class="value-label">Updated At</div>
+              <div class="value" id="lastUpdated">-</div>
+            </div>
+
+            <!-- safer / reroute button + warning text -->
+            <button
+              id="useSafeRouteBtn"
+              class="btn btn-safe"
+              style="display: none; margin-top: 8px;"
+            >
+              Use safer route (avoid danger zone)
+            </button>
+            <div
+              id="dangerWarningText"
+              class="hint"
+              style="color: #b91c1c; display: none; margin-top: 4px;"
+            >
+              Warning: current route passes through a danger zone. You can
+              choose a safer route above (distance/time may be more).
+            </div>
+          </div>
+
+          <!-- ALTERNATIVE ROUTES SECTION -->
+          <div class="section-card" style="text-align: center; padding: 12px;">
+            <div class="section-title-row" style="margin-bottom: 8px;">
+              <h4 style="margin: 0;">Alternative Routes</h4>
+              <span>Use small streets / other paths</span>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+                margin-top: 4px;
+              "
+            >
+              <button id="prevRouteBtn" class="small-button" style="width: 120px;">
+                ◀ Previous
+              </button>
+              <button id="nextRouteBtn" class="small-button" style="width: 120px;">
+                Next ▶
+              </button>
+            </div>
+            <div class="hint">
+              Switch between all Google route options (highways and small roads).
+            </div>
+          </div>
+
+          <!-- LIVE TRACKING SECTION -->
+          <div class="section-card">
+            <div class="section-title-row">
+              <h4 style="margin: 0;">Live Tracking</h4>
+              <span>Current → Drop</span>
+            </div>
+
+            <div class="value-row">
+              <div class="value-label">Live distance</div>
+              <div class="value" id="liveDistance">-</div>
+            </div>
+            <div class="value-row">
+              <div class="value-label">Live time</div>
+              <div class="value" id="liveDuration">-</div>
+            </div>
+            <div class="value-row">
+              <div class="value-label">Estimated Time</div>
+              <div class="value" id="liveEtaTime">-</div>
+            </div>
+            <div class="value-row">
+              <div class="value-label">Updated</div>
+              <div class="value" id="liveLastUpdated">-</div>
+            </div>
+
+            <div class="status" id="statusMsg">
+              Set pickup &amp; drop to see distance and ETA.
+            </div>
+
+            <div class="legend">
+              <strong>Map legend:</strong> P = Pickup, D = Drop, C = Current
+              location,<br />
+              Red circle = Danger zone radius.
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="panel-bottom">
+          <button id="confirmRideBtn" class="btn btn-primary">
+            Confirm ride
+          </button>
+          <button id="cancelRideBtn" class="btn btn-danger">
+            Cancel ride
+          </button>
+          <button id="startLiveTrackingBtn" class="live-track-btn">
+            Start Live Tracking
+          </button>
+
+          <a href="{{ url_for('logout') }}" class="logout-link">Log out</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let map;
+      let distanceService;
+      let directionsService;
+      let directionsRenderer;
+
+      let pickupMarker = null;
+      let dropMarker = null;
+      let currentLocationMarker = null;
+
+      let pickupLatLng = null;
+      let dropLatLng = null;
+
+      let activeField = "pickup"; // "pickup" or "drop"
+      let liveIntervalId = null;
+      let rideLocked = false;
+
+      // store selected autocomplete places until user clicks "Set"
+      let selectedPickupFromSearch = null;
+      let selectedDropFromSearch = null;
+
+      // alternative routes
+      let activeRouteIndex = 0;
+
+      // will be filled from /api/danger-zones
+      // {id,name,lat,lng,radius_m,active_from,active_to}
+      let dangerPoints = [];
+      let dangerCircles = [];
+      let dangerMarkers = [];
+
+      // route selection state
+      let lastDirectionsResult = null;
+      let lastRoutesInfo = []; // [{index, route, isDanger}]
+      let saferRouteIndex = null;
+      let currentRouteIndex = null;
+      let hasShownDangerAlert = false;
+      let rerouteMode = "none"; // "safe" or "cycle" or "none"
+
+      const pickupCoordsSpan = document.getElementById("pickupCoords");
+      const dropCoordsSpan = document.getElementById("dropCoords");
+      const distanceSpan = document.getElementById("distance");
+      const durationSpan = document.getElementById("duration");
+      const etaTimeSpan = document.getElementById("etaTime");
+      const lastUpdatedSpan = document.getElementById("lastUpdated");
+
+      const liveDistanceSpan = document.getElementById("liveDistance");
+      const liveDurationSpan = document.getElementById("liveDuration");
+      const liveEtaTimeSpan = document.getElementById("liveEtaTime");
+      const liveLastUpdatedSpan = document.getElementById("liveLastUpdated");
+
+      const statusMsg = document.getElementById("statusMsg");
+      const liveBtn = document.getElementById("startLiveTrackingBtn");
+      const rideStatusPill = document.getElementById("rideStatusPill");
+
+      const useSafeRouteBtn = document.getElementById("useSafeRouteBtn");
+      const dangerWarningText = document.getElementById("dangerWarningText");
+
+      function initMap() {
+        const defaultCenter = { lat: 20.5937, lng: 78.9629 }; // India
+
+        map = new google.maps.Map(document.getElementById("map"), {
+          center: defaultCenter,
+          zoom: 5,
+        });
+
+        distanceService = new google.maps.DistanceMatrixService();
+        directionsService = new google.maps.DirectionsService();
+        directionsRenderer = new google.maps.DirectionsRenderer({ map });
+
+        const pickupInput = document.getElementById("pickupInput");
+        const dropInput = document.getElementById("dropInput");
+
+        // Load danger zones from backend and draw them
+        loadDangerZones();
+
+        // which field is active for map click
+        pickupInput.addEventListener("focus", () => (activeField = "pickup"));
+        dropInput.addEventListener("focus", () => (activeField = "drop"));
+
+        // Autocomplete: pickup (only store until user clicks SET)
+        const pickupAutocomplete = new google.maps.places.Autocomplete(
+          pickupInput
+        );
+        pickupAutocomplete.bindTo("bounds", map);
+        pickupAutocomplete.addListener("place_changed", () => {
+          const place = pickupAutocomplete.getPlace();
+          if (!place.geometry || !place.geometry.location) {
+            alert("No details available for: " + place.name);
+            return;
+          }
+          selectedPickupFromSearch = place.geometry.location;
+        });
+
+        // Autocomplete: drop (only store until user clicks SET)
+        const dropAutocomplete = new google.maps.places.Autocomplete(dropInput);
+        dropAutocomplete.bindTo("bounds", map);
+        dropAutocomplete.addListener("place_changed", () => {
+          const place = dropAutocomplete.getPlace();
+          if (!place.geometry || !place.geometry.location) {
+            alert("No details available for: " + place.name);
+            return;
+          }
+          selectedDropFromSearch = place.geometry.location;
+        });
+
+        // Set buttons
+        document
+          .getElementById("setPickupBtn")
+          .addEventListener("click", () => {
+            if (!selectedPickupFromSearch) {
+              alert("Select a pickup address from search first.");
+              return;
+            }
+            setPickup(selectedPickupFromSearch, "Search selected");
+          });
+
+        document.getElementById("setDropBtn").addEventListener("click", () => {
+          if (!selectedDropFromSearch) {
+            alert("Select a drop address from search first.");
+            return;
+          }
+          setDrop(selectedDropFromSearch, "Search selected");
+        });
+
+        // Map click: set pickup/drop immediately
+        map.addListener("click", (e) => {
+          if (rideLocked) return;
+          if (activeField === "pickup") {
+            setPickup(e.latLng, "Map selected");
+            pickupInput.value = "";
+          } else {
+            setDrop(e.latLng, "Map selected");
+            dropInput.value = "";
+          }
+        });
+
+        // Use current location as pickup (+ reverse geocode into input box)
+        document
+          .getElementById("useCurrentPickupBtn")
+          .addEventListener("click", () => {
+            if (rideLocked) {
+              statusMsg.textContent =
+                "Ride confirmed. Cancel the ride to change pickup location.";
+              return;
+            }
+            if (!navigator.geolocation) {
+              alert("Geolocation not supported by this browser.");
+              return;
+            }
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                const curr = new google.maps.LatLng(
+                  pos.coords.latitude,
+                  pos.coords.longitude
+                );
+                setPickup(curr, "Current location");
+                map.setCenter(curr);
+                map.setZoom(15);
+
+                const geocoder = new google.maps.Geocoder();
+                geocoder.geocode({ location: curr }, (results, status) => {
+                  if (status === "OK" && results && results[0]) {
+                    pickupInput.value = results[0].formatted_address;
+                  }
+                });
+              },
+              (err) => {
+                console.error(err);
+                alert("Error getting current location: " + err.message);
+              }
+            );
+          });
+
+        // buttons
+        document
+          .getElementById("confirmRideBtn")
+          .addEventListener("click", confirmRide);
+        document
+          .getElementById("cancelRideBtn")
+          .addEventListener("click", cancelRide);
+        liveBtn.addEventListener("click", startLiveTracking);
+
+        // dynamic danger-aware reroute handler
+        useSafeRouteBtn.addEventListener("click", () => {
+          if (rerouteMode === "safe") {
+            switchToSaferRoute();
+          } else if (rerouteMode === "cycle") {
+            cycleAlternativeRoute();
+          }
+        });
+
+        // Left / right alternative route selectors
+        document
+          .getElementById("prevRouteBtn")
+          .addEventListener("click", () => switchRoute(-1));
+        document
+          .getElementById("nextRouteBtn")
+          .addEventListener("click", () => switchRoute(1));
+
+        // initial center to user
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const userLatLng = {
+                lat: pos.coords.latitude,
+                lng: pos.coords.longitude,
+              };
+              map.setCenter(userLatLng);
+              map.setZoom(14);
+            },
+            () => {}
+          );
+        }
+      }
+
+      // === DANGER ZONES ===
+
+      function loadDangerZones() {
+        // Clear old circles/markers if any
+        dangerCircles.forEach((c) => c.setMap(null));
+        dangerMarkers.forEach((m) => m.setMap(null));
+        dangerCircles = [];
+        dangerMarkers = [];
+
+        fetch("/api/danger-zones")
+          .then((res) => res.json())
+          .then((zones) => {
+            // Normalize array from backend
+            dangerPoints = (zones || []).map((z) => ({
+              id: z.id,
+              name: z.name || "Danger zone",
+              lat: Number(z.lat),
+              lng: Number(z.lng),
+              radius_m: Number(z.radius_meters || z.radius_m || 400),
+              // time window is informational; radius-only detection
+              active_from: z.active_from || "18:00",
+              active_to: z.active_to || "05:00",
+            }));
+            drawDangerZones();
+          })
+          .catch((err) => {
+            console.error("Error loading danger zones:", err);
+          });
+      }
+
+      function drawDangerZones() {
+        if (!map || !dangerPoints || !dangerPoints.length) return;
+
+        dangerPoints.forEach((zone) => {
+          const center = new google.maps.LatLng(zone.lat, zone.lng);
+          const radius = zone.radius_m || 400; // meters
+
+          const circle = new google.maps.Circle({
+            map,
+            center,
+            radius,
+            strokeColor: "#e53935",
+            strokeOpacity: 0.9,
+            strokeWeight: 2,
+            fillColor: "#e53935",
+            fillOpacity: 0.2,
+          });
+
+          const marker = new google.maps.Marker({
+            map,
+            position: center,
+            label: "!",
+            title:
+              (zone.name || "Danger zone") +
+              ` (radius: ${radius}m, admin window: ${zone.active_from}–${zone.active_to})`,
+            icon: {
+              path: google.maps.SymbolPath.CIRCLE,
+              scale: 5,
+              fillColor: "#e53935",
+              fillOpacity: 1,
+              strokeColor: "#ffffff",
+              strokeWeight: 1.5,
+            },
+          });
+
+          dangerCircles.push(circle);
+          dangerMarkers.push(marker);
+        });
+      }
+
+      // DENSE danger check: route is "danger" if ANY sampled point touches a danger-zone radius
+      function routePassesDanger(route) {
+        if (!dangerPoints.length) return false;
+
+        const allPoints = [];
+
+        // Prefer detailed step.path
+        (route.legs || []).forEach((leg) => {
+          (leg.steps || []).forEach((step) => {
+            const path = step.path || [];
+            for (let i = 0; i < path.length; i++) {
+              const pt = path[i];
+              allPoints.push(pt);
+
+              if (i === 0) continue;
+
+              // interpolate between previous and current vertex
+              const prev = path[i - 1];
+              const segDist =
+                google.maps.geometry.spherical.computeDistanceBetween(
+                  prev,
+                  pt
+                );
+
+              const sampleEvery = 20; // meters
+              const extraPoints = Math.floor(segDist / sampleEvery);
+
+              for (let j = 1; j <= extraPoints; j++) {
+                const t = j / (extraPoints + 1);
+                const interp =
+                  google.maps.geometry.spherical.interpolate(prev, pt, t);
+                allPoints.push(interp);
+              }
+            }
+          });
+        });
+
+        // fallback if for some reason we didn't get any points
+        if (!allPoints.length && route.overview_path) {
+          allPoints.push(...route.overview_path);
+        }
+
+        if (!allPoints.length) return false;
+
+        const origin = allPoints[0];
+        const dest = allPoints[allPoints.length - 1];
+
+        for (let i = 0; i < allPoints.length; i++) {
+          const point = allPoints[i];
+
+          // small skip around origin/destination so leaving your home inside a zone is allowed
+          const fromOrigin =
+            google.maps.geometry.spherical.computeDistanceBetween(
+              point,
+              origin
+            );
+          const fromDest =
+            google.maps.geometry.spherical.computeDistanceBetween(point, dest);
+          if (fromOrigin < 30 || fromDest < 30) {
+            continue;
+          }
+
+          for (const zone of dangerPoints) {
+            const center = new google.maps.LatLng(zone.lat, zone.lng);
+            const radius = (zone.radius_m || 400) * 1.05; // 5% buffer
+            const dist =
+              google.maps.geometry.spherical.computeDistanceBetween(
+                point,
+                center
+              );
+
+            if (dist <= radius) {
+              return true; // touches danger-zone radius
+            }
+          }
+        }
+        return false;
+      }
+
+      // === PICKUP / DROP & ROUTES ===
+
+      function setPickup(latLng, label) {
+        if (rideLocked) {
+          statusMsg.textContent =
+            "Ride confirmed. Cancel the ride to change pickup.";
+          return;
+        }
+        pickupLatLng = latLng;
+
+        if (!pickupMarker) {
+          pickupMarker = new google.maps.Marker({
+            position: latLng,
+            map: map,
+            label: "P",
+            draggable: true,
+          });
+
+          pickupMarker.addListener("dragend", () => {
+            if (rideLocked) {
+              pickupMarker.setPosition(pickupLatLng);
+              return;
+            }
+            pickupLatLng = pickupMarker.getPosition();
+            updatePickupCoordsText();
+            calculateRouteIfReady();
+          });
+        } else {
+          pickupMarker.setPosition(latLng);
+        }
+
+        updatePickupCoordsText(label);
+        statusMsg.textContent = "Pickup set. Now choose drop location.";
+        calculateRouteIfReady();
+      }
+
+      function setDrop(latLng, label) {
+        if (rideLocked) {
+          statusMsg.textContent =
+            "Ride confirmed. Cancel the ride to change drop.";
+          return;
+        }
+        dropLatLng = latLng;
+
+        if (!dropMarker) {
+          dropMarker = new google.maps.Marker({
+            position: latLng,
+            map: map,
+            label: "D",
+            draggable: true,
+          });
+
+          dropMarker.addListener("dragend", () => {
+            if (rideLocked) {
+              dropMarker.setPosition(dropLatLng);
+              return;
+            }
+            dropLatLng = dropMarker.getPosition();
+            updateDropCoordsText();
+            calculateRouteIfReady();
+          });
+        } else {
+          dropMarker.setPosition(latLng);
+        }
+
+        updateDropCoordsText(label);
+        statusMsg.textContent = "Drop set. Calculating route...";
+        calculateRouteIfReady();
+      }
+
+      function updatePickupCoordsText(extraLabel) {
+        if (!pickupLatLng) {
+          pickupCoordsSpan.textContent = "Not selected";
+          return;
+        }
+        const base =
+          pickupLatLng.lat().toFixed(5) +
+          ", " +
+          pickupLatLng.lng().toFixed(5);
+        pickupCoordsSpan.textContent = extraLabel
+          ? `${base} (${extraLabel})`
+          : base;
+      }
+
+      function updateDropCoordsText(extraLabel) {
+        if (!dropLatLng) {
+          dropCoordsSpan.textContent = "Not selected";
+          return;
+        }
+        const base =
+          dropLatLng.lat().toFixed(5) + ", " + dropLatLng.lng().toFixed(5);
+        dropCoordsSpan.textContent = extraLabel
+          ? `${base} (${extraLabel})`
+          : base;
+      }
+
+      function calculateRouteIfReady() {
+        if (!pickupLatLng || !dropLatLng) {
+          distanceSpan.textContent = "-";
+          durationSpan.textContent = "-";
+          etaTimeSpan.textContent = "-";
+          return;
+        }
+
+        // reset alternative UI while recalculating
+        useSafeRouteBtn.style.display = "none";
+        dangerWarningText.style.display = "none";
+        saferRouteIndex = null;
+        lastDirectionsResult = null;
+        lastRoutesInfo = [];
+        currentRouteIndex = null;
+        rerouteMode = "none";
+        activeRouteIndex = 0;
+
+        directionsService.route(
+          {
+            origin: pickupLatLng,
+            destination: dropLatLng,
+            travelMode: google.maps.TravelMode.DRIVING,
+            provideRouteAlternatives: true,
+          },
+          (result, status) => {
+            if (status !== "OK") {
+              console.error("Directions error:", status);
+              statusMsg.textContent = "Directions error: " + status;
+              return;
+            }
+
+            const routes = result.routes || [];
+            if (!routes.length) {
+              statusMsg.textContent = "No routes found.";
+              return;
+            }
+
+            lastDirectionsResult = result;
+            lastRoutesInfo = routes.map((r, idx) => ({
+              index: idx,
+              route: r,
+              isDanger: routePassesDanger(r),
+            }));
+
+            // pick fastest route as default
+            let fastestIndex = 0;
+            for (let i = 1; i < routes.length; i++) {
+              if (
+                routes[i].legs[0].duration.value <
+                routes[fastestIndex].legs[0].duration.value
+              ) {
+                fastestIndex = i;
+              }
+            }
+
+            // find best safe alternative (shortest duration among non-danger routes)
+            let safeIdx = null;
+            lastRoutesInfo.forEach((info) => {
+              if (!info.isDanger) {
+                const dur = info.route.legs[0].duration.value;
+                if (
+                  safeIdx === null ||
+                  dur < routes[safeIdx].legs[0].duration.value
+                ) {
+                  safeIdx = info.index;
+                }
+              }
+            });
+
+            saferRouteIndex = safeIdx;
+            currentRouteIndex = fastestIndex;
+            activeRouteIndex = fastestIndex;
+
+            const chosenRoute = routes[fastestIndex];
+
+            directionsRenderer.setDirections(result);
+            directionsRenderer.setRouteIndex(fastestIndex);
+
+            const leg = chosenRoute.legs[0];
+            distanceSpan.textContent = leg.distance.text;
+            durationSpan.textContent = leg.duration.text;
+
+            const durationSeconds = leg.duration.value;
+            const etaDate = new Date(Date.now() + durationSeconds * 1000);
+            const etaString = etaDate.toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            etaTimeSpan.textContent = etaString;
+
+            const now2 = new Date();
+            lastUpdatedSpan.textContent = now2.toLocaleTimeString();
+
+            const fastestIsDanger = lastRoutesInfo[fastestIndex].isDanger;
+
+            if (fastestIsDanger) {
+              if (saferRouteIndex !== null && saferRouteIndex !== fastestIndex) {
+                // there IS a safer alternative → show button + warning
+                rerouteMode = "safe";
+                useSafeRouteBtn.style.display = "block";
+                useSafeRouteBtn.textContent =
+                  "Use safer route (avoid danger zone)";
+                dangerWarningText.style.display = "block";
+                dangerWarningText.textContent =
+                  "Warning: current route enters a danger-zone radius. You can choose a safer route (distance/time may be more).";
+                statusMsg.textContent =
+                  "Fastest route touches a danger zone. A safer alternative is available.";
+
+                if (!hasShownDangerAlert) {
+                  alert(
+                    "Warning: current route passes through a danger zone.\n\n" +
+                      "Tap 'Use safer route (avoid danger zone)' to switch to a safer route (it may be a bit longer)."
+                  );
+                  hasShownDangerAlert = true;
+                }
+              } else if (routes.length > 1) {
+                // all routes dangerous, but user can still try another route
+                rerouteMode = "cycle";
+                useSafeRouteBtn.style.display = "block";
+                useSafeRouteBtn.textContent =
+                  "Try another route (may still be in danger zone)";
+                dangerWarningText.style.display = "block";
+                dangerWarningText.textContent =
+                  "All available routes enter at least one danger-zone radius. You can still try another route; if it's safer, the warning will update.";
+                statusMsg.textContent =
+                  "All routes touch a danger zone. Showing the fastest route.";
+              } else {
+                // only one, and dangerous
+                rerouteMode = "none";
+                useSafeRouteBtn.style.display = "none";
+                dangerWarningText.style.display = "block";
+                dangerWarningText.textContent =
+                  "This route enters a danger-zone radius and there are no other Google route options. Travel with extra caution.";
+                statusMsg.textContent =
+                  "Only one route available and it touches a danger zone.";
+              }
+            } else {
+              // current route is safe (no circle touched)
+              rerouteMode = "none";
+              useSafeRouteBtn.style.display = "none";
+              dangerWarningText.style.display = "none";
+              statusMsg.textContent =
+                "Safe route selected. This path does not enter any danger-zone radius.";
+            }
+          }
+        );
+      }
+
+      function switchToSaferRoute() {
+        if (
+          saferRouteIndex == null ||
+          !lastDirectionsResult ||
+          !lastRoutesInfo.length
+        ) {
+          return;
+        }
+
+        const info = lastRoutesInfo.find((r) => r.index === saferRouteIndex);
+        if (!info) return;
+
+        currentRouteIndex = saferRouteIndex;
+        activeRouteIndex = saferRouteIndex;
+        directionsRenderer.setDirections(lastDirectionsResult);
+        directionsRenderer.setRouteIndex(saferRouteIndex);
+
+        const leg = info.route.legs[0];
+        distanceSpan.textContent = leg.distance.text;
+        durationSpan.textContent = leg.duration.text;
+
+        const durationSeconds = leg.duration.value;
+        const etaDate = new Date(Date.now() + durationSeconds * 1000);
+        const etaString = etaDate.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        etaTimeSpan.textContent = etaString;
+
+        const now = new Date();
+        lastUpdatedSpan.textContent = now.toLocaleTimeString();
+
+        statusMsg.textContent =
+          "Safer route selected. This route stays outside danger-zone radius areas.";
+        useSafeRouteBtn.style.display = "none";
+        dangerWarningText.style.display = "none";
+        rerouteMode = "none";
+      }
+
+      // cycles through other Google routes when you press Previous / Next
+      function switchRoute(direction) {
+        if (!lastDirectionsResult || !lastDirectionsResult.routes.length) return;
+
+        const routes = lastDirectionsResult.routes;
+        activeRouteIndex =
+          (activeRouteIndex + direction + routes.length) % routes.length;
+        currentRouteIndex = activeRouteIndex;
+
+        directionsRenderer.setDirections(lastDirectionsResult);
+        directionsRenderer.setRouteIndex(activeRouteIndex);
+
+        const route = routes[activeRouteIndex];
+        const leg = route.legs[0];
+
+        distanceSpan.textContent = leg.distance.text;
+        durationSpan.textContent = leg.duration.text;
+
+        const durationSeconds = leg.duration.value;
+        const etaDate = new Date(Date.now() + durationSeconds * 1000);
+        const etaString = etaDate.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        etaTimeSpan.textContent = etaString;
+        lastUpdatedSpan.textContent = new Date().toLocaleTimeString();
+
+        const info = lastRoutesInfo[activeRouteIndex];
+        const isDanger = info ? info.isDanger : routePassesDanger(route);
+
+        if (isDanger) {
+          dangerWarningText.style.display = "block";
+          dangerWarningText.textContent =
+            "This route enters a danger-zone radius. Try another route or use safer route.";
+          statusMsg.textContent =
+            "Selected alternative route passes near a danger zone.";
+        } else {
+          dangerWarningText.style.display = "none";
+          statusMsg.textContent =
+            "Alternative route selected. This route does not enter danger-zone radius.";
+        }
+      }
+
+      // existing "cycleAlternativeRoute" used by danger button when all routes are bad
+      function cycleAlternativeRoute() {
+        if (!lastDirectionsResult || !lastRoutesInfo.length) return;
+        const routes = lastDirectionsResult.routes;
+        if (!routes || routes.length < 2) return;
+
+        activeRouteIndex =
+          currentRouteIndex == null
+            ? 0
+            : (currentRouteIndex + 1) % routes.length;
+        currentRouteIndex = activeRouteIndex;
+        const route = routes[activeRouteIndex];
+
+        directionsRenderer.setDirections(lastDirectionsResult);
+        directionsRenderer.setRouteIndex(activeRouteIndex);
+
+        const leg = route.legs[0];
+        distanceSpan.textContent = leg.distance.text;
+        durationSpan.textContent = leg.duration.text;
+
+        const durationSeconds = leg.duration.value;
+        const etaDate = new Date(Date.now() + durationSeconds * 1000);
+        const etaString = etaDate.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        etaTimeSpan.textContent = etaString;
+        lastUpdatedSpan.textContent = new Date().toLocaleTimeString();
+
+        const stillDanger = routePassesDanger(route);
+        if (stillDanger) {
+          dangerWarningText.style.display = "block";
+          dangerWarningText.textContent =
+            "This alternative route still enters at least one danger-zone radius. Travel with extra caution.";
+          statusMsg.textContent =
+            "Alternative route selected, but it still passes near a danger zone.";
+        } else {
+          dangerWarningText.style.display = "none";
+          statusMsg.textContent =
+            "Alternative route selected and it stays outside danger-zone radius.";
+          useSafeRouteBtn.style.display = "none";
+          rerouteMode = "none";
+        }
+      }
+
+      // === CONFIRM / CANCEL / LIVE TRACKING ===
+
+      function confirmRide() {
+        if (!pickupLatLng || !dropLatLng) {
+          alert("Please set both pickup and drop locations before confirming.");
+          return;
+        }
+        rideLocked = true;
+        document.getElementById("pickupInput").disabled = true;
+        document.getElementById("dropInput").disabled = true;
+        document.getElementById("useCurrentPickupBtn").disabled = true;
+        document.getElementById("setPickupBtn").disabled = true;
+        document.getElementById("setDropBtn").disabled = true;
+
+        rideStatusPill.textContent = "Ride confirmed";
+        rideStatusPill.style.background = "#e0f2fe";
+        rideStatusPill.style.color = "#0369a1";
+
+        statusMsg.textContent =
+          "Ride confirmed. Locations are locked. You can start live tracking or cancel the ride.";
+      }
+
+      function cancelRide() {
+        rideLocked = false;
+        pickupLatLng = null;
+        dropLatLng = null;
+
+        if (pickupMarker) {
+          pickupMarker.setMap(null);
+          pickupMarker = null;
+        }
+        if (dropMarker) {
+          dropMarker.setMap(null);
+          dropMarker = null;
+        }
+        if (currentLocationMarker) {
+          currentLocationMarker.setMap(null);
+          currentLocationMarker = null;
+        }
+        if (directionsRenderer) directionsRenderer.set("directions", null);
+
+        pickupCoordsSpan.textContent = "Not selected";
+        dropCoordsSpan.textContent = "Not selected";
+        distanceSpan.textContent = "-";
+        durationSpan.textContent = "-";
+        etaTimeSpan.textContent = "-";
+        lastUpdatedSpan.textContent = "-";
+
+        liveDistanceSpan.textContent = "-";
+        liveDurationSpan.textContent = "-";
+        liveEtaTimeSpan.textContent = "-";
+        liveLastUpdatedSpan.textContent = "-";
+
+        document.getElementById("pickupInput").disabled = false;
+        document.getElementById("dropInput").disabled = false;
+        document.getElementById("useCurrentPickupBtn").disabled = false;
+        document.getElementById("setPickupBtn").disabled = false;
+        document.getElementById("setDropBtn").disabled = false;
+
+        if (liveIntervalId) {
+          clearInterval(liveIntervalId);
+          liveIntervalId = null;
+        }
+        liveBtn.textContent = "Start Live Tracking";
+        liveBtn.classList.remove("active");
+
+        rideStatusPill.textContent = "Draft ride";
+        rideStatusPill.style.background = "#f3f4ff";
+        rideStatusPill.style.color = "#4338ca";
+
+        // reset danger state
+        hasShownDangerAlert = false;
+        saferRouteIndex = null;
+        lastDirectionsResult = null;
+        lastRoutesInfo = [];
+        useSafeRouteBtn.style.display = "none";
+        dangerWarningText.style.display = "none";
+        rerouteMode = "none";
+
+        statusMsg.textContent = "Ride cancelled. Set pickup and drop again.";
+      }
+
+      // === LIVE TRACKING ===
+
+      function startLiveTracking() {
+        if (!dropLatLng) {
+          alert("Please set a drop location before starting live tracking.");
+          return;
+        }
+        if (!navigator.geolocation) {
+          alert("Geolocation not supported by this browser.");
+          return;
+        }
+
+        if (liveIntervalId) {
+          // already running
+          return;
+        }
+
+        updateLiveTracking();
+        liveIntervalId = setInterval(updateLiveTracking, 5000);
+        liveBtn.textContent = "Tracking…";
+        liveBtn.classList.add("active");
+        statusMsg.textContent =
+          "Live tracking started. Updating distance and ETA every 5 seconds.";
+      }
+
+      function updateLiveTracking() {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const currLatLng = new google.maps.LatLng(
+              position.coords.latitude,
+              position.coords.longitude
+            );
+
+            if (!currentLocationMarker) {
+              currentLocationMarker = new google.maps.Marker({
+                position: currLatLng,
+                map: map,
+                label: "C",
+              });
+            } else {
+              currentLocationMarker.setPosition(currLatLng);
+            }
+
+            distanceService.getDistanceMatrix(
+              {
+                origins: [currLatLng],
+                destinations: [dropLatLng],
+                travelMode: google.maps.TravelMode.DRIVING,
+                unitSystem: google.maps.UnitSystem.METRIC,
+              },
+              (response, status) => {
+                if (status !== "OK") {
+                  console.error(
+                    "Live DistanceMatrix error:",
+                    status,
+                    response
+                  );
+                  statusMsg.textContent =
+                    "Live DistanceMatrix error: " + status;
+                  return;
+                }
+
+                const element = response.rows[0].elements[0];
+                if (element.status !== "OK") {
+                  console.error("Live element status:", element.status);
+                  statusMsg.textContent =
+                    "Live route not found: " + element.status;
+                  liveDistanceSpan.textContent = "-";
+                  liveDurationSpan.textContent = "-";
+                  liveEtaTimeSpan.textContent = "-";
+                  return;
+                }
+
+                liveDistanceSpan.textContent = element.distance.text;
+                liveDurationSpan.textContent = element.duration.text;
+
+                const durationSeconds = element.duration.value;
+                const etaDate = new Date(Date.now() + durationSeconds * 1000);
+                const etaString = etaDate.toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                });
+                liveEtaTimeSpan.textContent = etaString;
+
+                const now = new Date();
+                liveLastUpdatedSpan.textContent = now.toLocaleTimeString();
+              }
+            );
+          },
+          (error) => {
+            console.error("Geolocation error:", error);
+            statusMsg.textContent =
+              "Error getting current location: " + error.message;
+          }
+        );
+      }
+
+      window.initMap = initMap;
+    </script>
+
+    <!-- IMPORTANT: Google Maps with Places + Geometry libraries -->
+    <script
+      async
+      defer
+      src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&libraries=places,geometry&callback=initMap"
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>sklassics – Danger Zones Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #155ec0;
+      --danger: #e53935;
+      --danger-dark: #c62828;
+      --bg: #f3f5fb;
+      --card-bg: #ffffff;
+      --text-main: #1f2933;
+      --text-muted: #6b7280;
+      --border-subtle: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .admin-shell {
+      display: flex;
+      flex: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    #map {
+      flex: 1.4;
+      min-width: 0;
+      min-height: 260px;
+    }
+
+    #sidePanel {
+      flex: 1;
+      max-width: 420px;
+      background: var(--card-bg);
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-inner {
+      flex: 1;
+      padding: 12px 16px;
+      overflow-y: auto;
+    }
+
+    .panel-bottom {
+      padding: 10px 16px 14px;
+      border-top: 1px solid var(--border-subtle);
+      background: #fafafa;
+    }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--danger), #ff7676);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .brand-text {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .user-pill {
+      font-size: 0.8rem;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+      max-width: 60%;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    h4 {
+      margin: 8px 0 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .section-card {
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      padding: 10px 10px 8px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(26, 115, 232, 0.14);
+    }
+
+    .small-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--danger-dark);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-outline:hover {
+      background: #fef2f2;
+    }
+
+    .btn-small {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-small-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .btn-small-danger:hover {
+      background: #fecaca;
+    }
+
+    .danger-list {
+      margin-top: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .zone-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border-subtle);
+      font-size: 0.8rem;
+      gap: 8px;
+    }
+
+    .zone-main {
+      flex: 1;
+    }
+
+    .zone-name {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .zone-meta {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: #fee2e2;
+      color: #b91c1c;
+      margin-top: 2px;
+    }
+
+    .status-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .link {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.8rem;
+    }
+
+    .link:hover {
+      text-decoration: underline;
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      body {
+        height: auto;
+      }
+      .admin-shell {
+        flex-direction: column;
+      }
+      #map {
+        flex: none;
+        height: 45vh;
+        min-height: 260px;
+      }
+      #sidePanel {
+        flex: none;
+        max-width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-shell">
+    <div id="map"></div>
+
+    <div id="sidePanel">
+      <div class="panel-inner">
+        <div class="top-header">
+          <div class="brand">
+            <div class="brand-logo">S</div>
+            <div class="brand-text">Danger Zones – Admin</div>
+          </div>
+          {% if user %}
+          <div class="user-pill">{{ user.email }}</div>
+          {% endif %}
+        </div>
+
+        <!-- CREATE / SELECT DANGER ZONE -->
+        <div class="section-card">
+          <h4 style="margin-top:0;">Add / Update Danger Zone</h4>
+
+          <div class="field">
+            <label for="dangerSearchInput">Search location</label>
+            <input
+              id="dangerSearchInput"
+              type="text"
+              placeholder="Type to search (Places autocomplete)"
+            />
+            <div class="small-note">
+              Type an address, area, or landmark. Suggestions will appear automatically.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="dangerNameInput">Zone name / note</label>
+            <input
+              id="dangerNameInput"
+              type="text"
+              placeholder="Example: Unsafe stretch near XYZ"
+            />
+          </div>
+
+          <div class="field">
+            <label for="radiusInput">Radius (meters)</label>
+            <input
+              id="radiusInput"
+              type="number"
+              min="50"
+              step="50"
+              value="400"
+            />
+            <div class="small-note">
+              This radius is used when checking if a route passes through this zone.
+            </div>
+          </div>
+
+          <!-- NEW: active time window -->
+          <div class="field">
+            <label for="activeFromInput">Active from (time)</label>
+            <input
+              id="activeFromInput"
+              type="time"
+              value="18:00"
+            />
+          </div>
+
+          <div class="field">
+            <label for="activeToInput">Active until (time)</label>
+            <input
+              id="activeToInput"
+              type="time"
+              value="05:00"
+            />
+            <div class="small-note">
+              Example: 18:00–05:00 means this zone is treated as dangerous from 6 PM to 5 AM.
+            </div>
+          </div>
+
+          <div class="small-note" id="selectedCoordsText">
+            No point selected yet. Click on the map or choose a place from search.
+          </div>
+
+          <button id="saveDangerBtn" class="btn btn-primary">
+            Save Danger Zone
+          </button>
+        </div>
+
+        <!-- EXISTING DANGER ZONES -->
+        <div class="section-card">
+          <h4 style="margin-top:0;">Existing Danger Zones</h4>
+          <div class="status-text" id="dangerListStatus">
+            Loading danger zones...
+          </div>
+          <div id="dangerList" class="danger-list"></div>
+        </div>
+      </div>
+
+      <div class="panel-bottom">
+        <div class="status-text" style="margin-bottom:6px;">
+          <strong>Map legend:</strong> <span class="tag-pill">! Red</span> = danger zones.
+        </div>
+        <a href="{{ url_for('map_view') }}" class="link">← Back to user map</a>
+        <br />
+        <a href="{{ url_for('logout') }}" class="link" style="margin-top:4px;display:inline-block;">
+          Log out
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let map;
+    let tempMarker = null; // marker for currently selected danger point
+    let dangerZones = [];
+    let dangerOverlays = []; // circles + markers
+
+    const radiusInput = document.getElementById("radiusInput");
+    const nameInput = document.getElementById("dangerNameInput");
+    const searchInput = document.getElementById("dangerSearchInput");
+    const selectedCoordsText = document.getElementById("selectedCoordsText");
+    const dangerListEl = document.getElementById("dangerList");
+    const dangerListStatus = document.getElementById("dangerListStatus");
+    const saveDangerBtn = document.getElementById("saveDangerBtn");
+    const activeFromInput = document.getElementById("activeFromInput");
+    const activeToInput = document.getElementById("activeToInput");
+
+    let selectedLatLng = null; // currently chosen point for new zone
+
+    function initAdminMap() {
+      const defaultCenter = { lat: 20.5937, lng: 78.9629 }; // India
+
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: defaultCenter,
+        zoom: 5,
+      });
+
+      // Places autocomplete
+      const autocomplete = new google.maps.places.Autocomplete(searchInput);
+      autocomplete.bindTo("bounds", map);
+      autocomplete.addListener("place_changed", () => {
+        const place = autocomplete.getPlace();
+        if (!place.geometry || !place.geometry.location) {
+          alert("No details available for: " + (place.name || "this place"));
+          return;
+        }
+        const loc = place.geometry.location;
+        map.setCenter(loc);
+        map.setZoom(15);
+        setSelectedPoint(loc, place.formatted_address || place.name || "Selected place");
+      });
+
+      // Click on map to choose danger point
+      map.addListener("click", (e) => {
+        setSelectedPoint(e.latLng, "Map click");
+      });
+
+      // Load existing zones from backend
+      loadDangerZones();
+
+      saveDangerBtn.addEventListener("click", saveDangerZone);
+    }
+
+    function setSelectedPoint(latLng, label) {
+      selectedLatLng = latLng;
+
+      if (!tempMarker) {
+        tempMarker = new google.maps.Marker({
+          map,
+          position: latLng,
+          label: "!",
+        });
+      } else {
+        tempMarker.setPosition(latLng);
+      }
+
+      const text =
+        "Selected: " +
+        latLng.lat().toFixed(5) +
+        ", " +
+        latLng.lng().toFixed(5) +
+        (label ? " (" + label + ")" : "");
+      selectedCoordsText.textContent = text;
+
+      // If no name yet, auto-fill from label (for autocomplete)
+      if (!nameInput.value && label && label !== "Map click") {
+        nameInput.value = label;
+      }
+    }
+
+    function clearDangerOverlays() {
+      dangerOverlays.forEach((o) => o.setMap(null));
+      dangerOverlays = [];
+    }
+
+    function drawDangerZonesOnMap() {
+      clearDangerOverlays();
+      if (!dangerZones || !dangerZones.length) return;
+
+      const bounds = new google.maps.LatLngBounds();
+
+      dangerZones.forEach((zone) => {
+        const center = new google.maps.LatLng(zone.lat, zone.lng);
+        const radius = zone.radius_meters || 400;
+
+        const circle = new google.maps.Circle({
+          map,
+          center,
+          radius,
+          strokeColor: "#e53935",
+          strokeOpacity: 0.8,
+          strokeWeight: 2,
+          fillColor: "#e53935",
+          fillOpacity: 0.2,
+        });
+
+        const marker = new google.maps.Marker({
+          map,
+          position: center,
+          label: "!",
+          title: zone.name || "Danger zone",
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 6,
+            fillColor: "#e53935",
+            fillOpacity: 1,
+            strokeColor: "#ffffff",
+            strokeWeight: 2,
+          },
+        });
+
+        dangerOverlays.push(circle);
+        dangerOverlays.push(marker);
+        bounds.extend(center);
+      });
+
+      if (!bounds.isEmpty()) {
+        map.fitBounds(bounds);
+      }
+    }
+
+    function renderDangerZoneList() {
+      dangerListEl.innerHTML = "";
+
+      if (!dangerZones.length) {
+        dangerListStatus.textContent = "No danger zones configured yet.";
+        return;
+      }
+
+      dangerListStatus.textContent = dangerZones.length + " danger zone(s) configured.";
+
+      dangerZones.forEach((zone) => {
+        const item = document.createElement("div");
+        item.className = "zone-item";
+
+        const main = document.createElement("div");
+        main.className = "zone-main";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "zone-name";
+        nameEl.textContent = zone.name || "Untitled danger zone";
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "zone-meta";
+        metaEl.textContent =
+          zone.lat.toFixed(5) +
+          ", " +
+          zone.lng.toFixed(5) +
+          " · Radius: " +
+          (zone.radius_meters || 400) +
+          " m";
+
+        const activeEl = document.createElement("div");
+        activeEl.className = "zone-meta";
+        activeEl.textContent =
+          "Active: " +
+          (zone.active_from || "18:00") +
+          " – " +
+          (zone.active_to || "05:00");
+
+        const createdEl = document.createElement("div");
+        createdEl.className = "zone-meta";
+        createdEl.textContent =
+          "By: " +
+          (zone.created_by || "admin") +
+          (zone.created_at ? " · " + zone.created_at : "");
+
+        const tag = document.createElement("div");
+        tag.className = "tag-pill";
+        tag.textContent = "Danger";
+
+        main.appendChild(nameEl);
+        main.appendChild(metaEl);
+        main.appendChild(activeEl);
+        main.appendChild(createdEl);
+        main.appendChild(tag);
+
+        const actions = document.createElement("div");
+
+        const zoomBtn = document.createElement("button");
+        zoomBtn.className = "btn-small";
+        zoomBtn.textContent = "View";
+        zoomBtn.onclick = () => {
+          const center = new google.maps.LatLng(zone.lat, zone.lng);
+          map.setCenter(center);
+          map.setZoom(16);
+
+          // Also move selection + pre-fill form for quick updates
+          setSelectedPoint(center, zone.name || "Danger zone");
+          radiusInput.value = zone.radius_meters || 400;
+          if (zone.name) {
+            nameInput.value = zone.name;
+          }
+          activeFromInput.value = zone.active_from || "18:00";
+          activeToInput.value = zone.active_to || "05:00";
+        };
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "btn-small btn-small-danger";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.onclick = () => deleteDangerZone(zone.id);
+
+        actions.appendChild(zoomBtn);
+        actions.appendChild(deleteBtn);
+
+        item.appendChild(main);
+        item.appendChild(actions);
+
+        dangerListEl.appendChild(item);
+      });
+    }
+
+    function loadDangerZones() {
+      dangerListStatus.textContent = "Loading danger zones...";
+      fetch("/api/danger-zones")
+        .then((res) => res.json())
+        .then((data) => {
+          const raw = Array.isArray(data) ? data : [];
+          // Normalize numeric fields + keep time window
+          dangerZones = raw.map((z) => ({
+            ...z,
+            lat: Number(z.lat),
+            lng: Number(z.lng),
+            radius_meters: Number(z.radius_meters || 400),
+            active_from: z.active_from || "18:00",
+            active_to: z.active_to || "05:00",
+          }));
+          renderDangerZoneList();
+          drawDangerZonesOnMap();
+        })
+        .catch((err) => {
+          console.error("Error loading danger zones:", err);
+          dangerListStatus.textContent = "Error loading danger zones.";
+        });
+    }
+
+    function saveDangerZone() {
+      if (!selectedLatLng) {
+        alert("Select a location (search or click on the map) before saving.");
+        return;
+      }
+      const name = nameInput.value.trim();
+      const radiusVal = parseInt(radiusInput.value, 10);
+      const radius = isNaN(radiusVal) || radiusVal <= 0 ? 400 : radiusVal;
+
+      const payload = {
+        name: name || "Danger zone",
+        lat: selectedLatLng.lat(),
+        lng: selectedLatLng.lng(),
+        radius_meters: radius,
+        active_from: activeFromInput.value || "18:00",
+        active_to: activeToInput.value || "05:00",
+      };
+
+      saveDangerBtn.disabled = true;
+      saveDangerBtn.textContent = "Saving...";
+
+      fetch("/api/danger-zones", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      })
+        .then((res) => {
+          if (!res.ok) {
+            return res.json().then((j) => {
+              throw new Error(j.error || "Failed to save");
+            });
+          }
+          return res.json();
+        })
+        .then(() => {
+          nameInput.value = "";
+          selectedCoordsText.textContent =
+            "Saved. You can select another location.";
+          loadDangerZones();
+        })
+        .catch((err) => {
+          alert("Error saving danger zone: " + err.message);
+        })
+        .finally(() => {
+          saveDangerBtn.disabled = false;
+          saveDangerBtn.textContent = "Save Danger Zone";
+        });
+    }
+
+    function deleteDangerZone(id) {
+      if (!id) {
+        alert("Zone ID missing.");
+        return;
+      }
+
+      if (!confirm("Are you sure you want to delete this danger zone?")) return;
+
+      fetch("/api/danger-zones/" + encodeURIComponent(id), {
+        method: "DELETE",
+      })
+        .then((res) => {
+          if (!res.ok) {
+            return res.json().then((j) => {
+              throw new Error(j.error || "Delete failed");
+            });
+          }
+          return res.json();
+        })
+        .then(() => {
+          loadDangerZones();
+        })
+        .catch((err) => {
+          alert("Error deleting danger zone: " + err.message);
+        });
+    }
+
+    window.initAdminMap = initAdminMap;
+  </script>
+
+  <!-- IMPORTANT: include libraries=places so autocomplete works -->
+  <script
+    async
+    defer
+    src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&libraries=places,geometry&callback=initAdminMap"
+  ></script>
+</body>
+</html>

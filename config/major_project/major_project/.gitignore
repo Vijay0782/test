@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+*.env
+
+# Data (users, sessions, zones, posts)
+data/
+users.json
+admin.json
+danger_zones.json
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+
+# Archives / build
+*.zip
